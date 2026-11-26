@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SplaysVizör — Klinik Pre-mRNA Splays Kodu &amp; ASO Tasarım Stüdyosu</title>
+  <meta name="description" content="Pre-mRNA splicing code analyzer (5'/3' PWM, U1 ΔG, Branch Point, ESE/ESS), cryptic splice site activation, and 18-nt antisense oligonucleotide (ASO) therapeutic microwalk rescue studio." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Clinical Instrument Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect width="36" height="36" rx="9" fill="#16121C"/>
+            <path d="M5 23H31" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
+            <rect x="13" y="19.5" width="10" height="7" rx="2.2" fill="#0D9488"/>
+            <path d="M6 21C9 10 13 10 13.5 19" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round"/>
+            <path d="M22.5 19C23.5 10 27 10 30 21" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round"/>
+            <path d="M9 28.5H20" stroke="#3B82F6" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="18" cy="11" r="2.6" fill="#F43F5E"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title" data-i18n="brandTitle">SplaysVizör</h1>
+          <p class="brand-subtitle" data-i18n="brandSubtitle">Klinik Pre-mRNA Splays Kodu &amp; ASO Terapötik Tasarım Stüdyosu</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="preset-control">
+          <label for="presetSelect" class="sr-label" data-i18n="presetLabel">Klinik Minigen</label>
+          <select id="presetSelect" class="select-input" aria-label="Clinical Minigene Preset"></select>
+        </div>
+
+        <button id="openCustomBtn" type="button" class="btn btn-secondary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-i18n="customBtn">Özel Dizi</span>
+        </button>
+
+        <div class="export-wrap">
+          <button id="exportMenuBtn" type="button" class="btn btn-secondary" aria-haspopup="true" aria-expanded="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="exportBtn">Dışa Aktar</span>
+          </button>
+          <div id="exportDropdown" class="dropdown-menu" role="menu">
+            <button id="exportFastaBtn" type="button" class="dropdown-item" role="menuitem" data-i18n="exportFasta">Splays İzformları + ASO (.fasta)</button>
+            <button id="exportCsvBtn" type="button" class="dropdown-item" role="menuitem" data-i18n="exportCsv">ASO Mikroyürüyüş Tablosu (.csv)</button>
+            <button id="exportJsonBtn" type="button" class="dropdown-item" role="menuitem" data-i18n="exportJson">Tam Biyofizik Rapor (.json)</button>
+          </div>
+        </div>
+
+        <button id="langToggleBtn" type="button" class="btn btn-lang" title="Switch Language">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Clinical Context Strip -->
+    <section class="context-banner card" aria-label="Clinical Minigene Context">
+      <div class="context-left">
+        <div class="context-badges">
+          <span id="contextGeneBadge" class="pill pill-ink">SMN2 · Exon 7</span>
+          <span id="contextGoalBadge" class="pill pill-teal">Hedef: Kanonik Ekzon Kurtarma</span>
+          <span id="editedCounterBadge" class="pill pill-amber hidden"></span>
+        </div>
+        <p id="contextDesc" class="context-desc"></p>
+      </div>
+      <div id="variantQuickBox" class="context-right">
+        <span id="variantQuickText" class="variant-meta"></span>
+        <button id="variantToggleBtn" type="button" class="btn btn-xs btn-berry-outline"></button>
+      </div>
+    </section>
+
+    <!-- 4 Crisp KPI Instrument Cards -->
+    <section class="kpi-grid" aria-label="Key Splicing Metrics">
+      <!-- KPI 1: Canonical PSI -->
+      <article class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-title" data-i18n="kpiPsiTitle">Kanonik Ekzon Dahil Olma (Ψ)</span>
+          <span id="kpiPsiBadge" class="status-badge"></span>
+        </div>
+        <div class="kpi-value-row">
+          <span id="kpiPsiValue" class="kpi-big mono">--%</span>
+          <span id="kpiPsiDelta" class="kpi-delta mono"></span>
+        </div>
+        <div class="meter-track"><div id="kpiPsiBar" class="meter-fill"></div></div>
+        <div class="kpi-foot" data-i18n="kpiPsiSub">Boltzmann splaysiyozom rekabeti</div>
+      </article>
+
+      <!-- KPI 2: Cryptic / Aberrant Splicing -->
+      <article class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-title" data-i18n="kpiCrypticTitle">Kriptik / Hatalı Splays</span>
+          <span id="kpiCrypticBadge" class="status-badge"></span>
+        </div>
+        <div class="kpi-value-row">
+          <span id="kpiCrypticValue" class="kpi-big mono">--%</span>
+          <span id="kpiSkipVal" class="kpi-sub-metric mono"></span>
+        </div>
+        <div id="kpiCrypticSiteInfo" class="kpi-detail mono"></div>
+        <div class="kpi-foot" data-i18n="kpiCrypticSub">Atlama &amp; kriptik izform payı</div>
+      </article>
+
+      <!-- KPI 3: Reading Frame & NMD Risk -->
+      <article class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-title" data-i18n="kpiFrameTitle">Okuma Çerçevesi &amp; NMD Riski</span>
+          <span id="kpiFrameBadge" class="status-badge"></span>
+        </div>
+        <div class="kpi-value-row">
+          <span id="kpiFrameDelta" class="kpi-mid mono">0 nt</span>
+        </div>
+        <div id="kpiFrameSub" class="kpi-detail"></div>
+        <div class="kpi-foot" data-i18n="kpiFrameSub">Kodlama bütünlüğü analizi</div>
+      </article>
+
+      <!-- KPI 4: 5'/3' Splice Strength & ASO Impact -->
+      <article class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-title" data-i18n="kpiStrengthTitle">5' / 3' Splays Gücü &amp; ASO (ΔΨ)</span>
+          <span id="kpiAsoDeltaBadge" class="status-badge"></span>
+        </div>
+        <div class="kpi-strength-grid mono">
+          <div><span class="muted" data-i18n="lblDonor">5' Donor</span><strong id="kpiDonorVal">--</strong></div>
+          <div><span class="muted" data-i18n="lblAcceptor">3' Akseptör</span><strong id="kpiAcceptorVal">--</strong></div>
+          <div><span class="muted" data-i18n="lblBranchPt">Dallanma</span><strong id="kpiBpsVal">--</strong></div>
+          <div><span class="muted">ASO ΔΨ</span><strong id="kpiAsoDeltaVal">--</strong></div>
+        </div>
+        <div class="kpi-foot" data-i18n="kpiStrengthSub">PWM (bit), ΔG_U1 ve PPT skoru</div>
+      </article>
+    </section>
+
+    <!-- Prominent 18-nt ASO Therapeutic Control Strip -->
+    <section class="card aso-panel" aria-label="ASO Therapeutic Controls">
+      <div class="aso-header">
+        <div class="aso-title-group">
+          <span class="aso-dot" aria-hidden="true"></span>
+          <h2 class="section-heading" data-i18n="asoPanelTitle">Antisens Oligonükleotid (18-nt ASO) Sterik Maskeleme</h2>
+        </div>
+        <div class="aso-actions">
+          <button id="autoAsoBtn" type="button" class="btn btn-cobalt">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+            <span data-i18n="autoAsoBtn">Otomatik ASO Tasarla (Kurtar)</span>
+          </button>
+          <button id="resetBtn" type="button" class="btn btn-secondary" data-i18n="resetBtn">Orijinale Dön</button>
+        </div>
+      </div>
+
+      <div class="aso-grid">
+        <!-- Toggle + Position Slider -->
+        <div class="aso-slider-block">
+          <div class="aso-slider-top">
+            <label class="switch-label">
+              <input id="asoToggle" type="checkbox" class="switch-input" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span class="switch-text" data-i18n="asoToggleLabel">ASO Aktif</span>
+            </label>
+            <div class="aso-coord-wrap">
+              <span id="asoPosReadout" class="mono bold">--</span>
+              <span id="asoRegionTag" class="pill pill-cobalt-soft"></span>
+            </div>
+          </div>
+          <input id="asoPosSlider" type="range" min="0" max="180" value="130" class="cobalt-slider" aria-label="18-nt ASO Binding Start Position" />
+        </div>
+
+        <!-- Live Antisense RNA Sequence + GC% + Tm -->
+        <div class="aso-oligo-box">
+          <div class="aso-oligo-top">
+            <span class="mini-label" data-i18n="asoSeqLabel">Antisens RNA (5'→3')</span>
+            <div class="aso-thermo mono">
+              <span>GC: <strong id="asoGcVal">--%</strong></span>
+              <span>T<sub>m</sub>: <strong id="asoTmVal">-- °C</strong></span>
+            </div>
+          </div>
+          <div id="asoSeqReadout" class="oligo-seq mono">5'-NNNNNNNNNNNNNNNNNN-3'</div>
+        </div>
+
+        <!-- Sterically Blocked Targets -->
+        <div class="aso-blocked-box">
+          <span class="mini-label" data-i18n="asoBlockedLabel">Sterik Bloklanan Hedefler</span>
+          <div id="asoBlockedPills" class="blocked-pills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Dark Molecular Stage: Live 60 FPS Spliceosome Canvas -->
+    <section class="card stage-card" aria-label="Live Spliceosome Molecular Stage">
+      <div class="card-header-bar">
+        <div>
+          <h2 class="section-heading" data-i18n="stageTitle">Canlı Splaysiyozom Montajı &amp; İzform Rekabet Sahnesi</h2>
+          <p class="section-sub" data-i18n="stageSubtitle">Tıklayarak 18-nt ASO yerleştirin · Kompleks detayları için üzerine gelin</p>
+        </div>
+        <div class="stage-tools">
+          <button id="toggleAnimBtn" type="button" class="btn btn-xs btn-secondary" data-i18n="pauseAnimBtn">Duraklat</button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><i class="dot dot-u1"></i><span data-i18n="legendU1">U1 snRNP (5'SS)</span></span>
+        <span class="leg-item"><i class="dot dot-u2"></i><span data-i18n="legendU2">U2 / BPS (YUNAY)</span></span>
+        <span class="leg-item"><i class="dot dot-u2af"></i><span data-i18n="legendU2AF">U2AF (PPT/3'SS)</span></span>
+        <span class="leg-item"><i class="dot dot-ese"></i><span data-i18n="legendEse">SR-Protein (ESE)</span></span>
+        <span class="leg-item"><i class="dot dot-ess"></i><span data-i18n="legendSilencer">hnRNP / PTB (ESS/ISS)</span></span>
+        <span class="leg-item"><i class="dot dot-aso"></i><span data-i18n="legendAso">18-nt ASO Hibriti</span></span>
+      </div>
+
+      <div class="canvas-stage-wrap">
+        <canvas id="spliceosomeCanvas"></canvas>
+        <div id="spliceosomeTooltip" class="canvas-tooltip" role="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- Synchronized 2-Track Analytical Profile & ASO Microwalk Canvas -->
+    <section class="card stage-card" aria-label="Splicing Code Profile and ASO Microwalk">
+      <div class="card-header-bar">
+        <div>
+          <h2 class="section-heading" data-i18n="mapTitle">Splays Kodu Profili &amp; Tam-Lokus 18-nt ASO Mikroyürüyüşü</h2>
+          <p class="section-sub" data-i18n="mapSubtitle">Alt grafikte tıklayıp sürükleyerek ASO penceresini gerçek zamanlı gezdirin</p>
+        </div>
+        <div class="map-key">
+          <span class="leg-item"><i class="swatch swatch-teal"></i>Ψ<sub>inc</sub></span>
+          <span class="leg-item"><i class="swatch swatch-berry"></i><span data-i18n="lblCrypticShort">Kriptik</span></span>
+          <span class="leg-item"><i class="swatch swatch-amber-dash"></i><span data-i18n="lblSkipShort">Atlama</span></span>
+          <span class="leg-item"><i class="swatch swatch-cobalt"></i><span data-i18n="mapActiveAsoLbl">Aktif ASO</span></span>
+        </div>
+      </div>
+
+      <div class="canvas-stage-wrap">
+        <canvas id="splicemapCanvas"></canvas>
+        <div id="splicemapTooltip" class="canvas-tooltip" role="tooltip"></div>
+      </div>
+    </section>
+
+    <!-- Clickable Pre-mRNA Nucleotide Sequence Strip -->
+    <section class="card seq-card" aria-label="Interactive Pre-mRNA Nucleotide Editor">
+      <div class="card-header-bar">
+        <div>
+          <h2 class="section-heading" data-i18n="seqStripTitle">Etkileşimli Pre-mRNA Nükleotid Şeridi (Tıkla &amp; Mutasyon Oluştur)</h2>
+          <p class="section-sub" data-i18n="seqStripHint">Herhangi bir baza tıklayarak A→C→G→T döngüsüyle nokta mutasyonu yapın veya geri alın</p>
+        </div>
+      </div>
+
+      <div class="seq-legend">
+        <span class="leg-item"><i class="box-swatch sw-intron"></i><span data-i18n="seqLegIntron">İntron</span></span>
+        <span class="leg-item"><i class="box-swatch sw-exon"></i><span data-i18n="seqLegExon">Hedef Ekzon</span></span>
+        <span class="leg-item"><i class="line-swatch sw-ese"></i><span data-i18n="seqLegEse">ESE Alt Çizgi</span></span>
+        <span class="leg-item"><i class="line-swatch sw-ess"></i><span data-i18n="seqLegSilencer">ESS/ISS Alt Çizgi</span></span>
+        <span class="leg-item"><i class="box-swatch sw-cryp"></i><span data-i18n="seqLegCryptic">Kriptik Bölge</span></span>
+        <span class="leg-item"><i class="box-swatch sw-bps"></i><span data-i18n="seqLegBps">Dallanma (A)</span></span>
+        <span class="leg-item"><i class="box-swatch sw-aso"></i><span data-i18n="seqLegAso">18-nt ASO İz Düşümü</span></span>
+        <span class="leg-item"><i class="box-swatch sw-edited"></i><span data-i18n="seqLegEdited">Düzenlenen Baz</span></span>
+      </div>
+
+      <div id="sequenceStrip" class="sequence-strip" role="group" aria-label="Clickable Pre-mRNA Sequence"></div>
+    </section>
+
+    <!-- Biophysical Signals & Detected Regulatory Elements Tables -->
+    <section class="tables-grid">
+      <article class="card table-card">
+        <h2 class="section-heading" data-i18n="signalsCardTitle">Splays Sinyalleri &amp; Termodinamik Özet</h2>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="colSignal">Sinyal</th>
+                <th data-i18n="colCoord">Konum</th>
+                <th data-i18n="colSeq">Dizi</th>
+                <th data-i18n="colScore">Skor / Enerji</th>
+                <th data-i18n="colStatus">Durum</th>
+              </tr>
+            </thead>
+            <tbody id="signalsTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card table-card">
+        <h2 class="section-heading" data-i18n="motifsCardTitle">Tespit Edilen Cis-Regülatör Motifler (ESE / ESS / ISS)</h2>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="colClass">Sınıf</th>
+                <th data-i18n="colFamily">Faktör</th>
+                <th data-i18n="colMotif">Motif</th>
+                <th data-i18n="colCoord">Konum</th>
+                <th data-i18n="colWeight">Etki</th>
+                <th data-i18n="colStatus">Durum</th>
+              </tr>
+            </thead>
+            <tbody id="motifsTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Concise Scientific Methodology & Literature References -->
+    <section class="card methodology-card" aria-label="Scientific Methodology and References">
+      <h2 class="section-heading" data-i18n="methodTitle">Bilimsel Metodoloji &amp; Literatür Kaynakları</h2>
+      <div class="method-grid">
+        <div class="method-col">
+          <h3 data-i18n="method1Title">1. 5' / 3' Splays PWM, U1 ΔG ve Dallanma Noktası</h3>
+          <p data-i18n="method1Body"></p>
+        </div>
+        <div class="method-col">
+          <h3 data-i18n="method2Title">2. Cis-Regülatör Splays Kodu &amp; Boltzmann Rekabeti</h3>
+          <p data-i18n="method2Body"></p>
+        </div>
+        <div class="method-col">
+          <h3 data-i18n="method3Title">3. 18-nt ASO Sterik Maskeleme &amp; Mikroyürüyüş</h3>
+          <p data-i18n="method3Body"></p>
+        </div>
+      </div>
+
+      <div class="refs-box">
+        <h3 class="refs-heading" data-i18n="refsHeading">Temel Kaynaklar</h3>
+        <ul class="refs-list">
+          <li><strong>Yeo G, Burge CB.</strong> Maximum entropy modeling of short sequence motifs with applications to RNA splicing signals. <em>J Comput Biol.</em> 2004;11(2–3):377–394.</li>
+          <li><strong>Cartegni L, Chew SL, Krainer AR.</strong> Listening to silence and understanding nonsense: exonic mutations that affect splicing. <em>Nat Rev Genet.</em> 2002;3(4):285–298.</li>
+          <li><strong>Hua Y, Vickers TA, Okunola HL, Bennett CF, Krainer AR.</strong> Antisense masking of an hnRNP A1/A2 intronic splicing silencer corrects SMN2 splicing in transgenic mice. <em>Am J Hum Genet.</em> 2008;82(4):834–848.</li>
+          <li><strong>Aartsma-Rus A, van Vliet L, Hirschi M, et al.</strong> Guidelines for antisense oligonucleotide design and insight into splice-modulating mechanisms. <em>Mol Ther.</em> 2009;17(3):548–553.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p data-i18n="footerNote">SplaysVizör · Açık Kaynak Hesaplamalı Transkriptomik Enstrümanı · Eğitim ve araştırma amaçlıdır.</p>
+  </footer>
+
+  <!-- Custom Pre-mRNA Input Modal -->
+  <div id="customModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="customModalTitle" class="section-heading" data-i18n="modalTitle">Özel Pre-mRNA Minigeni Analiz Et</h2>
+        <button id="closeModalBtn" type="button" class="icon-close" aria-label="Close">&times;</button>
+      </div>
+      <form id="customForm" class="modal-body">
+        <div class="form-field">
+          <label for="customSeqInput" data-i18n="modalSeqLabel">Pre-mRNA / DNA Dizisi (120–400 nt, A/C/G/T veya U)</label>
+          <textarea id="customSeqInput" rows="5" class="mono-textarea" spellcheck="false" required></textarea>
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="customExonStart" data-i18n="modalExonStartLabel">Ekzon Başlangıcı (1-tabanlı)</label>
+            <input id="customExonStart" type="number" min="23" max="350" class="text-input mono" required />
+          </div>
+          <div class="form-field">
+            <label for="customExonEnd" data-i18n="modalExonEndLabel">Ekzon Bitişi (1-tabanlı)</label>
+            <input id="customExonEnd" type="number" min="45" max="388" class="text-input mono" required />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="customGoalSelect" data-i18n="modalGoalLabel">Terapötik ASO Hedefi</label>
+          <select id="customGoalSelect" class="select-input">
+            <option value="include" data-i18n="modalGoalInclude">Kanonik Ekzon Dahil Etmeyi Maksimize Et (Kurtarma)</option>
+            <option value="skip" data-i18n="modalGoalSkip">Kontrollü Ekzon Atlamayı Maksimize Et (Çerçeve Onarımı)</option>
+          </select>
+        </div>
+        <div class="junction-preview">
+          <span class="mini-label" data-i18n="modalJunctionPreview">Sınır Önizlemesi:</span>
+          <code id="customJunctionPreview" class="mono">--</code>
+        </div>
+        <div id="customErrorMsg" class="error-banner hidden"></div>
+        <div class="modal-footer">
+          <button id="cancelModalBtn" type="button" class="btn btn-secondary" data-i18n="modalCancelBtn">Vazgeç</button>
+          <button type="submit" class="btn btn-cobalt" data-i18n="modalApplyBtn">Analizi Başlat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
